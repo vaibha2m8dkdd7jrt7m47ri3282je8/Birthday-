@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday | A Special Journey</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons (CDN) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        :root {
+            --bg: #050505;
+            --accent: #ff3e8d;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #ffffff;
+            --text-dim: #a0a0a0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            overflow-x: hidden;
+            overflow-y: auto;
+            min-height: 100vh;
+        }
+
+        /* --- Background Animation --- */
+        .orb-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            filter: blur(80px);
+            overflow: hidden;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.4;
+            animation: move 20s infinite alternate;
+        }
+
+        .orb-1 { width: 400px; height: 400px; background: #ff3e8d; top: -10%; left: -10%; }
+        .orb-2 { width: 500px; height: 500px; background: #7000ff; bottom: -10%; right: -10%; animation-delay: -5s; }
+
+        @keyframes move {
+            from { transform: translate(0, 0) scale(1); }
+            to { transform: translate(100px, 100px) scale(1.2); }
+        }
+
+        /* --- Smooth Section Transitions --- */
+        section {
+            min-height: 100vh;
+            display: none; /* Controlled by JS */
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        section.active {
+            display: flex;
+            animation: fadeIn 1s forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Entrance Screen --- */
+        #entrance-screen {
+            background: radial-gradient(circle at center, #111 0%, #000 100%);
+        }
+
+        .unlock-btn {
+            background: none;
+            border: 1px solid var(--glass-border);
+            padding: 1.5rem 3rem;
+            color: white;
+            border-radius: 50px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s;
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+        }
+
+        .unlock-btn:hover {
+            background: white;
+            color: black;
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(255, 62, 141, 0.4);
+        }
+
+        /* --- Hero Section --- */
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 10vw, 6rem);
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #fff, var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sub-text {
+            color: var(--text-dim);
+            font-size: 1.2rem;
+            max-width: 600px;
+        }
+
+        /* --- Bento Grid Section --- */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            max-width: 1000px;
+            width: 100%;
+            margin-top: 3rem;
+        }
+
+        .bento-item {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            padding: 2rem;
+            border-radius: 24px;
+            backdrop-filter: blur(10px);
+            text-align: left;
+            transition: transform 0.3s;
+        }
+
+        .bento-item:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+        }
+
+        .bento-item i {
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+
+        /* --- Interactive Cake --- */
+        .cake-container {
+            position: relative;
+            cursor: pointer;
+            margin: 2rem 0;
+        }
+
+        .candle {
+            width: 10px;
+            height: 40px;
+            background: #eee;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .flame {
+            width: 15px;
+            height: 25px;
+            background: #ff9d00;
+            border-radius: 50% 50% 20% 20%;
+            position: absolute;
+            top: -20px;
+            left: -2.5px;
+            filter: blur(1px);
+            animation: flicker 0.1s infinite alternate;
+        }
+
+        @keyframes flicker {
+            from { transform: scale(1); opacity: 1; }
+            to { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .flame.out {
+            display: none;
+        }
+
+        /* --- Buttons --- */
+        .next-btn {
+            margin-top: 3rem;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            border: none;
+            background: var(--accent);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+
+        /* --- Final Message --- */
+        .letter-content {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.5rem;
+            line-height: 1.8;
+            max-width: 700px;
+        }
+
+        /* --- Mobile Tweaks --- */
+        @media (max-width: 600px) {
+            .bento-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="orb-wrapper">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <!-- STAGE 1: Entrance -->
+    <section id="entrance-screen" class="active">
+        <div data-lucide="heart" style="color: var(--accent); margin-bottom: 2rem;" size="48"></div>
+        <button class="unlock-btn" onclick="goToStep(1)">A GIFT FOR YOU</button>
+    </section>
+
+    <!-- STAGE 2: The Greeting -->
+    <section id="hero-section">
+        <p style="text-transform: uppercase; letter-spacing: 5px; font-size: 0.8rem; color: var(--accent); margin-bottom: 1rem;">The world got brighter today</p>
+        <h1>Happy Birthday,<br>Beautiful.</h1>
+        <p class="sub-text">Today isn't just another day. It's a celebration of the person who brings so much light into my life. Ready to see why you're amazing?</p>
+        <button class="next-btn" onclick="goToStep(2)">Continue the Journey</button>
+    </section>
+
+    <!-- STAGE 3: Bento Reasons -->
+    <section id="reasons-section">
+        <h2 style="font-size: 2.5rem; margin-bottom: 2rem;">Why You're One of a Kind</h2>
+        <div class="bento-grid">
+            <div class="bento-item">
+                <i data-lucide="zap"></i>
+                <h3>Your Energy</h3>
+                <p>You have this rare ability to walk into a room and instantly make everything feel lighter.</p>
+            </div>
+            <div class="bento-item">
+                <i data-lucide="smile"></i>
+                <h3>That Smile</h3>
+                <p>It's my favorite view. A literal 10/10 every single time.</p>
+            </div>
+            <div class="bento-item" style="grid-row: span 1;">
+                <i data-lucide="coffee"></i>
+                <h3>Comfort</h3>
+                <p>Being with you feels like home. No pressure, just pure happiness.</p>
+            </div>
+            <div class="bento-item">
+                <i data-lucide="star"></i>
+                <h3>Ambition</h3>
+                <p>I love how you chase your dreams. It's incredibly inspiring to watch.</p>
+            </div>
+        </div>
+        <button class="next-btn" onclick="goToStep(3)">I have a wish...</button>
+    </section>
+
+    <!-- STAGE 4: The Cake -->
+    <section id="cake-section">
+        <h2 style="font-size: 2.5rem;">Make a Wish</h2>
+        <p class="sub-text" id="cake-instruction">Click the candle to blow it out!</p>
+        
+        <div class="cake-container" onclick="blowCandle()">
+            <div class="candle">
+                <div class="flame" id="main-flame"></div>
+            </div>
+            <div style="width: 200px; height: 100px; background: var(--glass); border-radius: 20px 20px 5px 5px; border: 1px solid var(--glass-border); margin-top: 5px; display: flex; align-items: center; justify-content: center;">
+                 <i data-lucide="cake" size="48" style="color: var(--accent);"></i>
+            </div>
+        </div>
+
+        <button class="next-btn" id="final-step-btn" style="display:none;" onclick="goToStep(4)">Read My Note</button>
+    </section>
+
+    <!-- STAGE 5: The Letter -->
+    <section id="letter-section">
+        <div class="letter-content">
+            "To the person who makes every day better just by existing: May this year be as incredible, beautiful, and vibrant as you are. I'm so lucky to have you in my world."
+        </div>
+        <p style="margin-top: 2rem; color: var(--accent); font-weight: 600;">— Yours Truly</p>
+        <button class="next-btn" onclick="restart()">Start Over?</button>
+    </section>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        const sections = [
+            'entrance-screen',
+            'hero-section',
+            'reasons-section',
+            'cake-section',
+            'letter-section'
+        ];
+
+        function goToStep(index) {
+            // Remove active class from all
+            sections.forEach(id => {
+                document.getElementById(id).classList.remove('active');
+            });
+            
+            // Add to target
+            document.getElementById(sections[index]).classList.add('active');
+
+            // Special trigger for confetti if landing on Hero
+            if(index === 1) {
+                launchConfetti(0.3);
+            }
+        }
+
+        function blowCandle() {
+            const flame = document.getElementById('main-flame');
+            const instruction = document.getElementById('cake-instruction');
+            const nextBtn = document.getElementById('final-step-btn');
+            
+            if(!flame.classList.contains('out')) {
+                flame.classList.add('out');
+                instruction.innerText = "Wish granted! ✨";
+                nextBtn.style.display = "block";
+                launchConfetti(1);
+            }
+        }
+
+        function launchConfetti(intensity) {
+            const duration = 3 * 1000;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 5,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#ff3e8d', '#ffffff']
+                });
+                confetti({
+                    particleCount: 5,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#7000ff', '#ffffff']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+
+        function restart() {
+            location.reload();
+        }
+    </script>
+</body>
+</html>
